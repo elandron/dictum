@@ -1,0 +1,18 @@
+# Contrôles exécutés localement par Git, avant chaque commit.
+# Ils sont installés automatiquement par `pnpm install` (script `prepare`).
+
+pre-commit:
+  commands:
+    format:
+      glob: "*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml,css,html}"
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+    lint:
+      glob: "*.{js,mjs,cjs,ts,tsx}"
+      run: pnpm exec eslint --fix {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}

@@ -8,12 +8,12 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 
 ## Structure du dépôt
 
-| Dossier | Contenu |
-| --- | --- |
-| `apps/client` | Interface de l'Activité Discord |
-| `apps/server` | Serveur de jeu : règles, persistance et temps réel |
+| Dossier           | Contenu                                                   |
+| ----------------- | --------------------------------------------------------- |
+| `apps/client`     | Interface de l'Activité Discord                           |
+| `apps/server`     | Serveur de jeu : règles, persistance et temps réel        |
 | `packages/shared` | Types et protocole partagés entre le client et le serveur |
-| `docs/adr` | Décisions d'architecture (ADR) |
+| `docs/adr`        | Décisions d'architecture (ADR)                            |
 
 ## Prérequis
 
