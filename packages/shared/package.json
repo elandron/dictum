@@ -1,0 +1,8 @@
+{
+  "name": "@dictum/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Types et protocole partagés entre le client et le serveur",
+  "license": "AGPL-3.0-only",
+  "type": "module"
+}

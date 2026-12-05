@@ -1,0 +1,29 @@
+# Dépendances
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+*.tsbuildinfo
+
+# Tests et couverture
+coverage/
+playwright-report/
+test-results/
+
+# Variables d'environnement (seuls les modèles .env.example sont versionnés)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Éditeurs et systèmes (les réglages VS Code partagés restent versionnés)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
