@@ -1,0 +1,26 @@
+name: Tâche
+description: Une unité de travail planifiée (fonctionnalité, configuration, documentation…)
+body:
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      description: Ce que cette tâche doit accomplir, et pourquoi.
+    validations:
+      required: true
+
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      description: Conditions vérifiables pour considérer la tâche comme terminée.
+      value: |
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Liens, pistes, ADR concernés, points d'attention.
