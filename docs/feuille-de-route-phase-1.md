@@ -1,14 +1,14 @@
 # Dictum — Feuille de route phase 1
 
-Dec 5, 2026 · @landron
+Dernière mise à jour : 6 décembre 2026 (version 0.3)
 
 ## Objet et statut du document
 
-La phase 1 mène Dictum de zéro à une Activité Discord en production, vérifiée par Discord et visible dans l'App Directory. Ce document trace les étapes à suivre et les outils envisagés pour y arriver. Les règles du jeu sont définies séparément dans « Dictum — Règles du jeu ».
+La phase 1 mène Dictum de zéro à une Activité Discord en production, vérifiée par Discord et visible dans l'App Directory. Ce document trace les étapes à suivre et les outils envisagés pour y arriver. Les règles du jeu sont définies séparément dans [Règles du jeu](regles-du-jeu.md).
 
-C'est un document vivant. Cette première version est une ligne directrice : une liste d'étapes et d'outils, sans détail d'implémentation. Chaque étape sera précisée au moment de l'aborder, et les étapes de bilan servent à réviser la suite. À la fin du projet, il deviendra le récit chronologique de la conception, avec chaque décision justifiée.
+C'est un document vivant. Il sert de ligne directrice : une liste d'étapes et d'outils, sans détail d'implémentation. Chaque étape est précisée au moment de l'aborder, et les bilans servent à réviser la suite. À la fin du projet, il deviendra le récit chronologique de la conception, avec chaque décision justifiée.
 
-Les choix d'outils sont des propositions initiales. Chacun sera confirmé, ou remplacé, par un enregistrement de décision d'architecture (ADR, voir « Principes de travail ») au moment où il entre en jeu.
+Les choix d'outils sont des propositions initiales. Chacun est confirmé, ou remplacé, par un enregistrement de décision d'architecture (ADR, voir « Principes de travail ») au moment où il entre en jeu.
 
 ## Principes de travail
 
@@ -22,6 +22,7 @@ Ces pratiques s'appliquent à toutes les étapes, dès le premier commit. Elles 
 - **La logique critique est testée.** Les règles du jeu (coloration, normalisation, changement de jour) sont écrites en développement piloté par les tests, et la couverture est suivie.
 - **La sécurité est intégrée dès le départ.** Aucun secret dans le code, dépendances et images analysées automatiquement, principe du moindre privilège partout.
 - **Tout est reproductible.** L'infrastructure est décrite en code, et l'environnement de développement se monte en une commande.
+- **Les hypothèses risquées sont vérifiées tôt.** Ce dont dépend l'architecture est testé par un prototype jetable avant d'être pris pour acquis.
 - **Les décisions s'appuient sur des mesures.** Capacité, latence et coût sont mesurés plutôt que supposés.
 - **La documentation avance avec le code.** README, schémas d'architecture et procédures d'exploitation sont mis à jour dans la même pull request que le code qu'ils décrivent.
 
@@ -38,62 +39,110 @@ En phase 2, Dictum rejoindra une plateforme multi-nœud (Kubernetes) qui héberg
 - **Observabilité standard.** Logs structurés en JSON et métriques au format Prometheus, que la plateforme collectera telles quelles.
 - **Outils communs aux deux phases.** Reverse proxy, gestion des secrets et outils d'infrastructure sont choisis pour être réutilisés en phase 2 (voir « Outils retenus »).
 
+## Calendrier prévisionnel
+
+La phase 1 est prévue sur **un peu moins de six mois, de décembre 2026 à fin mai 2027**. L'objectif initial de trois mois est trop juste : il ne couvrirait que le développement du jeu (jusqu'à l'étape 7 environ), sans la mise en production ni la publication.
+
+Le calendrier tient compte du projet mené en parallèle des cours, à un rythme plus lent que celui du lancement. Il suppose des vacances de fin d'année du 19 décembre au 4 janvier, pendant lesquelles le projet avance normalement, puis une période d'examens en janvier, pendant laquelle il ralentit. Ces hypothèses sont à ajuster au calendrier réel. Le délai de vérification par Discord (étape 15) ne dépend pas du projet et peut décaler la fin de la phase.
+
+| Bloc                            | Étapes  | Période                           | Fin visée       |
+| ------------------------------- | ------- | --------------------------------- | --------------- |
+| A — Fondations                  | 0 à 4   | 4 décembre 2026 – 17 janvier 2027 | 17 janvier 2027 |
+| B — Développement de l'Activité | 5 à 10  | 18 janvier – 28 mars 2027         | 28 mars 2027    |
+| C — Mise en production          | 11 à 13 | 29 mars – 25 avril 2027           | 25 avril 2027   |
+| D — Publication et bilan        | 14 à 16 | 26 avril – 23 mai 2027            | 23 mai 2027     |
+
+Si le temps manque, le classement (étape 9), fonctionnalité secondaire selon les règles du jeu, peut être reporté après la publication sans compromettre l'expérience de jeu. Les dates de fin de bloc sont reportées sur les jalons GitHub.
+
 ## Bloc A — Fondations
 
-### Étape 0 — Cadrage (terminée)
+### Étape 0 — Cadrage · 4 décembre 2026 (terminée)
 
 - Règles et modalités du jeu fixées, nom choisi.
-- Livrable : « Dictum — Règles du jeu ».
+- Livrable : [Règles du jeu](regles-du-jeu.md).
 
-### Étape 1 — Dépôt et méthode de travail (en cours)
+### Étape 1 — Dépôt et méthode de travail · 5–6 décembre 2026 (terminée)
 
-Mettre en place le cadre de travail avant la première ligne de code. Le socle technique est en place depuis le 5 décembre 2026 ; il reste la configuration de GitHub.
+Mettre en place le cadre de travail avant la première ligne de code.
 
 - [x] Dépôt **GitHub** public sous licence **AGPL-3.0** (ADR-0003), commits signés et vérifiés.
 - [x] Monorepo **pnpm workspaces** (`apps/client`, `apps/server`, `packages/shared`), **Node.js 26** et pnpm figés dans le dépôt (ADR-0002).
 - [x] **TypeScript 6.0** en mode strict renforcé, **ESLint** (typescript-eslint, règles fondées sur les types), **Prettier**, **Vitest** (ADR-0004). TypeScript 7 écarté tant que typescript-eslint ne le prend pas en charge (ADR-0005).
 - [x] Contrôles avant commit avec **Lefthook**, messages vérifiés par **commitlint** (Conventional Commits).
 - [x] Intégration continue **GitHub Actions** (formatage, lint, types, tests), obligatoire pour fusionner.
-- [x] Branche `main` protégée : pull request obligatoire, commits signés, historique linéaire, fusion par squash uniquement.
-- [x] README et ADR 0001 à 0005 dans `docs/adr`.
-- [ ] Modèles d'issues et de pull requests (avec checklist de relecture), labels.
-- [ ] Tableau **GitHub Projects** avec un jalon par bloc.
-- [ ] **Dependabot** pour npm et GitHub Actions, mises à jour majeures de TypeScript bloquées (ADR-0005).
-- [ ] Sécurité du dépôt : détection des secrets et blocage à la poussée, signalement privé des vulnérabilités, fichier `SECURITY.md`.
+- [x] Branche `main` protégée : pull request obligatoire, commits signés, historique linéaire, fusion par squash uniquement (ADR-0006).
+- [x] Modèles d'issues (tâche, bug) et de pull requests avec checklist de relecture, labels par type.
+- [x] Tableau **GitHub Projects** et un jalon par bloc.
+- [x] **Dependabot** pour npm et GitHub Actions, mises à jour majeures de TypeScript bloquées (ADR-0005).
+- [x] Sécurité du dépôt : détection des secrets et blocage à la poussée, analyse CodeQL, signalement privé des vulnérabilités, `SECURITY.md`.
+- [x] Documentation : README, `CONTRIBUTING.md`, règles du jeu et feuille de route dans `docs/`, ADR 0001 à 0006.
 
-### Étape 2 — Architecture et conception
+### Bilan de l'étape 1
+
+**Ce qui a bien marché**
+
+- Les décisions ont été prises avant le code, et tracées : six ADR, dont un vrai compromis (TypeScript 6 plutôt que 7) qui n'aurait pas été vu sans vérifier l'état actuel des outils.
+- Le cadre est contraignant pour de vrai : impossible de modifier `main` sans pull request, sans CI verte ni commit signé. Les règles ne reposent pas sur la discipline.
+- La documentation vit dans le dépôt : un nouvel arrivant y trouve tout, sans contexte extérieur.
+
+**Ce qui a coûté plus cher que prévu**
+
+- L'environnement de travail : dépôt d'abord placé sur le disque Windows (`/mnt/c`) puis déplacé dans le système de fichiers Linux de WSL, livraison des fichiers par un dossier intermédiaire, et protection du dossier `.github`, qui impose de passer par une archive.
+- Des approximations, corrigées en cours de route : Corepack présenté à tort comme fourni avec Node (il ne l'est plus depuis Node 25), des versions d'actions GitHub données sans confirmation, et une première méthode de livraison qui risquait d'écraser `package.json`.
+
+**Ce qu'on en retient**
+
+- Vérifier systématiquement l'état actuel d'un outil avant de l'intégrer, plutôt que de se fier à ce qu'on croit savoir.
+- Une livraison correspond à un sous-dossier dédié, jamais à une copie globale.
+- Dependabot lit correctement le lockfile de pnpm 12. Ses pull requests sont fusionnées une par une : directement si la CI est verte pour une mise à jour mineure, après lecture des notes de version pour une mise à jour majeure.
+
+**Changements décidés pour la suite**
+
+- Les étapes « Logique de jeu » et « Dictionnaire » sont inversées : le script du dictionnaire réutilisera les fonctions de normalisation de la logique de jeu au lieu de les dupliquer. Cet ordre sera réexaminé à la fin de l'étape 2.
+- Un prototype jetable est ajouté à l'étape 2, pour vérifier les hypothèses liées à Discord avant de concevoir l'architecture.
+- La logique de jeu sera isolée dans son propre package, à décider à l'étape 2.
+- Le circuit de livraison actuel est conservé. Relier Claude à GitHub reste une option pour plus tard.
+
+**Questions ouvertes**
+
+- Les types de TypeScript 6.0 couvrent-ils l'API Temporal, activée par défaut dans Node 26 et utile au calcul du jour de jeu ? À vérifier à l'étape 3.
+- Drizzle ou Prisma pour l'accès à la base : à trancher à l'étape 2.
+
+### Étape 2 — Architecture et conception · 7–20 décembre 2026
 
 Concevoir avant de coder, et le documenter.
 
+- **Prototype jetable Discord**, limité dans le temps, pour vérifier les hypothèses dont dépend l'architecture : passage des WebSockets par le proxy de Discord et latence, informations fournies par l'Embedded App SDK (identifiant du salon notamment), fonctionnement sur mobile. Son code ne va pas sur `main` ; ses conclusions sont consignées dans `docs/`. Le détail est défini au début de l'étape.
 - Schéma d'architecture (modèle **C4**, dessiné en **Mermaid** dans le dépôt).
+- Découpage du monorepo : isolement de la logique de jeu dans un package dédié, sans dépendance au réseau ni à la base de données.
 - Protocole client–serveur : liste des messages WebSocket, décrits par des schémas **Zod** partagés entre client et serveur, qui servent à la fois de types et de validation.
 - Modèle de données (joueurs, grilles, essais, appartenance aux salons, mots du jour).
 - Règles de filtrage côté serveur : ce que chaque joueur a le droit de recevoir (voir le tableau de visibilité des règles du jeu).
 - Environnement local reproductible avec **Docker Compose** (PostgreSQL).
-- ADR pour chaque choix structurant de cette étape.
+- ADR pour chaque choix structurant de cette étape, dont l'outil d'accès à la base.
 
-### Étape 3 — Dictionnaire
-
-Construire les listes de mots, données centrales du jeu.
-
-- Choisir une source de dictionnaire français libre, en vérifiant sa licence.
-- Script de construction reproductible : normalisation (accents, Ç, Œ, Æ), exclusion des mots composés, filtre 5–10 lettres, liste des mots acceptés et liste des mots à deviner.
-- Liste noire des mots injurieux ou sensibles, versionnée dans le dépôt.
-- Méthode de tirage du mot du jour : sans répétition, imprévisible pour les joueurs, mais reproductible pour le serveur.
-
-### Étape 4 — Logique de jeu
+### Étape 3 — Logique de jeu · 21 décembre 2026 – 3 janvier 2027
 
 Coder les règles comme un module autonome, sans réseau ni base de données.
 
 - Algorithme de coloration, lettres en double comprises, normalisation des saisies, validation des essais, états d'une partie.
-- Calcul du jour de jeu (minuit, Europe/Paris), passages à l'heure d'été et d'hiver compris.
+- Calcul du jour de jeu (minuit, Europe/Paris), passages à l'heure d'été et d'hiver compris, avec l'API **Temporal** si TypeScript 6 la prend en charge.
 - Développé en TDD avec **Vitest**, avec un objectif de couverture élevé sur ce module : c'est le cœur métier du jeu.
+
+### Étape 4 — Dictionnaire · 4–17 janvier 2027
+
+Construire les listes de mots, données centrales du jeu.
+
+- Choisir une source de dictionnaire français libre, en vérifiant sa licence.
+- Script de construction reproductible, qui réutilise la normalisation de la logique de jeu (accents, Ç, Œ, Æ) : exclusion des mots composés, filtre 5–10 lettres, liste des mots acceptés et liste des mots à deviner.
+- Liste noire des mots injurieux ou sensibles, versionnée dans le dépôt.
+- Méthode de tirage du mot du jour : sans répétition, imprévisible pour les joueurs, mais reproductible pour le serveur.
 
 ## Bloc B — Développement de l'Activité
 
-### Étape 5 — Squelette de l'Activité
+### Étape 5 — Squelette de l'Activité · 18–24 janvier 2027
 
-Faire tourner une première version minimale dans Discord, de bout en bout.
+Faire tourner une première version minimale dans Discord, de bout en bout. Le prototype de l'étape 2 réduit la durée de cette étape.
 
 - Application Discord de **développement**, distincte de celle de production qui sera créée au bloc D.
 - Client **React** construit avec **Vite**, connecté à Discord par l'**Embedded App SDK**.
@@ -101,12 +150,12 @@ Faire tourner une première version minimale dans Discord, de bout en bout.
 - Accès depuis Discord en local grâce à un tunnel **cloudflared**, et configuration des URL Mappings.
 - Critère de fin : deux comptes lancent l'Activité dans un même salon vocal et se voient mutuellement.
 
-### Étape 6 — Serveur de jeu et persistance
+### Étape 6 — Serveur de jeu et persistance · 25 janvier – 14 février 2027
 
 Implémenter les règles côté serveur, qui fait autorité.
 
 - Serveur **Node.js** avec **Fastify** et WebSocket (**@fastify/websocket**, basé sur **ws**).
-- Base **PostgreSQL**, schéma et migrations versionnées avec **Drizzle ORM**.
+- Base **PostgreSQL**, schéma et migrations versionnées avec l'outil retenu à l'étape 2.
 - Authentification de chaque connexion WebSocket à partir de l'identité Discord.
 - Le mot du jour ne quitte jamais le serveur : validation et coloration sont faites côté serveur.
 - Sauvegarde de chaque essai, reprise de la grille à la reconnexion.
@@ -114,7 +163,7 @@ Implémenter les règles côté serveur, qui fait autorité.
 - Limitation du débit des messages par joueur, plafond de 20 joueurs par salon.
 - Tests d'intégration sur une vraie base PostgreSQL lancée par **Testcontainers**.
 
-### Étape 7 — Temps réel multijoueur
+### Étape 7 — Temps réel multijoueur · 15–28 février 2027
 
 Partager la progression entre les joueurs d'un salon.
 
@@ -124,33 +173,34 @@ Partager la progression entre les joueurs d'un salon.
 - Mode spectateur et bascule automatique quand le joueur observé se déconnecte.
 - Diffusion isolée derrière une interface, en mémoire pour l'instant (voir « Anticiper la phase 2 »).
 
-### Étape 8 — Interface
+### Étape 8 — Interface · 1–14 mars 2027
 
 Concevoir et réaliser l'interface, qui fera l'objet de son propre document.
 
 - Maquettes, pensées d'abord pour le téléphone, y compris les grilles de 10 lettres.
 - Clavier intégré sans accents, affichage des grilles des autres joueurs, accès au mode spectateur.
+- Lien vers le code source du jeu, exigé par la licence AGPL (ADR-0003).
 - Accessibilité : contrastes suffisants et un mode qui ne repose pas uniquement sur les couleurs (pour les joueurs daltoniens).
 - Tests de bout en bout des parcours principaux avec **Playwright**.
 
-### Étape 9 — Classement
+### Étape 9 — Classement · 15–21 mars 2027
 
 Fonctionnalité secondaire, développée une fois le cœur du jeu stable.
 
 - Classement par salon et par jour, ordre et temps conformes aux règles, 10 premiers plus sa propre position.
 - Affichage du mot réponse pour les joueurs ayant terminé.
 
-### Étape 10 — Bilan intermédiaire
+### Étape 10 — Bilan intermédiaire · 22–28 mars 2027
 
 Faire le point quand le jeu est complet en environnement de développement.
 
 - Revue de l'avancement, des ADR et de la dette technique.
 - Partie de test avec des amis et recueil des retours.
-- Révision de ce document et des priorités du bloc C.
+- Révision de ce document, du calendrier et des priorités du bloc C.
 
 ## Bloc C — Mise en production
 
-### Étape 11 — Industrialisation
+### Étape 11 — Industrialisation · 29 mars – 4 avril 2027
 
 Rendre l'application livrable et exploitable. L'intégration continue de base (typage, lint, tests) existe depuis l'étape 1 ; cette étape la complète.
 
@@ -160,7 +210,7 @@ Rendre l'application livrable et exploitable. L'intégration continue de base (t
 - Observabilité : logs structurés avec **Pino**, métriques Prometheus exposées par **prom-client**, sondes `/healthz` et `/readyz`.
 - Arrêt propre sur SIGTERM et reconnexion automatique des clients.
 
-### Étape 12 — Infrastructure de production
+### Étape 12 — Infrastructure de production · 5–18 avril 2027
 
 Déployer sur un serveur décrit entièrement en code.
 
@@ -173,7 +223,7 @@ Déployer sur un serveur décrit entièrement en code.
 - Sauvegardes automatiques de PostgreSQL vers un stockage objet compatible S3, avec une restauration réellement testée.
 - Surveillance : alerte si le service est indisponible, et suivi des métriques principales.
 
-### Étape 13 — Tests de charge et de résilience
+### Étape 13 — Tests de charge et de résilience · 19–25 avril 2027
 
 Mesurer les limites réelles au lieu de les supposer.
 
@@ -184,7 +234,7 @@ Mesurer les limites réelles au lieu de les supposer.
 
 ## Bloc D — Publication et bilan
 
-### Étape 14 — Conformité
+### Étape 14 — Conformité · 26 avril – 2 mai 2027
 
 Remplir les obligations légales et celles de Discord avant d'ouvrir le jeu au public.
 
@@ -193,9 +243,9 @@ Remplir les obligations légales et celles de Discord avant d'ouvrir le jeu au p
 - Procédure de suppression des données sur demande d'un joueur.
 - Vérification du respect des conditions et de la politique développeur de Discord.
 
-### Étape 15 — Lancement et vérification Discord
+### Étape 15 — Lancement et vérification Discord · 3–16 mai 2027
 
-Passer du prototype à une application publique.
+Passer du prototype à une application publique. La durée de la vérification par Discord ne dépend pas du projet.
 
 - Création de l'application Discord de **production**, configurée sur l'infrastructure de production.
 - Phase de test ouverte à un cercle restreint (amis, associations), correction des retours.
@@ -203,18 +253,18 @@ Passer du prototype à une application publique.
 - Fiche de l'App Directory (description, visuels, catégories), puis activation de la Discovery.
 - Critère de fin : Dictum est vérifiée et trouvable dans l'App Directory.
 
-### Étape 16 — Bilan de fin de phase 1
+### Étape 16 — Bilan de fin de phase 1 · 17–23 mai 2027
 
 Clore la phase et préparer la suite.
 
 - Rétrospective : ce qui a marché, ce qui a coûté plus cher que prévu, ce qu'il faudrait refaire autrement.
 - Mise à jour finale de ce document en récit chronologique, avec les liens vers les ADR.
-- Chiffres clés pour le CV et les entretiens (capacité mesurée, disponibilité, nombre de salons et de joueurs).
+- Chiffres clés pour le CV et les entretiens (capacité mesurée, disponibilité, nombre de salons et de joueurs, délais prévus et réels).
 - Liste des adaptations nécessaires pour la phase 2.
 
 ## Outils retenus
 
-Les choix suivent trois critères : l'outil est adapté au besoin, il est répandu dans l'industrie, et il resservira en phase 2 ou en entreprise. Chaque ligne sera confirmée par un ADR au moment de son adoption.
+Les choix suivent trois critères : l'outil est adapté au besoin, il est répandu dans l'industrie, et il resservira en phase 2 ou en entreprise. Chaque ligne est confirmée par un ADR au moment de son adoption.
 
 | Outil                              | Usage                                           | Pourquoi ce choix                                                                                                                                | Alternative écartée                                                                           |
 | ---------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
@@ -239,23 +289,29 @@ Les choix suivent trois critères : l'outil est adapté au besoin, il est répan
 
 ## Points à arbitrer
 
-Ces questions seront tranchées par un ADR à l'étape indiquée.
+Ces questions sont tranchées par un ADR à l'étape indiquée.
 
 | Question                         | Options                                                                                                    | Étape            |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- |
-| Source du dictionnaire           | Listes françaises libres, à comparer selon leur licence et leur couverture des formes conjuguées           | 3                |
+| Hypothèses liées à Discord       | Proxy et WebSockets, latence, informations du SDK, mobile : vérifiées par le prototype                     | 2                |
+| Découpage du monorepo            | Logique de jeu dans un package dédié ou dans `packages/shared`                                             | 2                |
 | Outil d'accès à la base          | Drizzle ORM ou Prisma                                                                                      | 2                |
+| Ordre des étapes 3 et 4          | Logique de jeu puis dictionnaire (ordre actuel), à confirmer                                               | 2                |
+| Calcul du jour de jeu            | API Temporal (si les types de TypeScript 6 la couvrent) ou bibliothèque de dates                           | 3                |
+| Source du dictionnaire           | Listes françaises libres, à comparer selon leur licence et leur couverture des formes conjuguées           | 4                |
 | Environnement intermédiaire      | Un environnement de préproduction en plus du développement et de la production, ou non                     | 10               |
+| Suivi des erreurs applicatives   | Service dédié (type Sentry) ou logs seuls                                                                  | 11               |
 | Outil d'infrastructure as code   | OpenTofu ou Terraform                                                                                      | 12               |
 | Hébergeur du VPS                 | Fournisseurs européens à comparer sur le prix, l'API et la région                                          | 12               |
 | Surveillance                     | Prometheus et Grafana auto-hébergés, offre gratuite d'un service hébergé, ou simple sonde de disponibilité | 12               |
-| Suivi des erreurs applicatives   | Service dédié (type Sentry) ou logs seuls                                                                  | 11               |
 | Nom de domaine et budget mensuel | À définir                                                                                                  | 12               |
 | Disponibilité du nom « Dictum »  | Vérification INPI et EUIPO, classes 9, 28 et 41                                                            | Avant l'étape 15 |
+| Relier Claude à GitHub           | Pour simplifier la livraison des fichiers, notamment ceux de `.github`                                     | Au besoin        |
 
 ## Historique des versions
 
-| Version | Date            | Changements                                                                                                     |
-| ------- | --------------- | --------------------------------------------------------------------------------------------------------------- |
-| 0.2     | 5 décembre 2026 | Avancement de l'étape 1 : socle technique, CI et protection de `main` en place. TypeScript 6 retenu (ADR-0005). |
-| 0.1     | 5 décembre 2026 | Première version : ligne directrice en 17 étapes et choix d'outils initiaux.                                    |
+| Version | Date            | Changements                                                                                                                                                             |
+| ------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.3     | 6 décembre 2026 | Étape 1 terminée et bilan. Calendrier prévisionnel jusqu'à fin mai 2027. Étapes « Logique de jeu » et « Dictionnaire » inversées, prototype Discord ajouté à l'étape 2. |
+| 0.2     | 5 décembre 2026 | Avancement de l'étape 1 : socle technique, CI et protection de `main` en place. TypeScript 6 retenu (ADR-0005).                                                         |
+| 0.1     | 5 décembre 2026 | Première version : ligne directrice en 17 étapes et choix d'outils initiaux.                                                                                            |
