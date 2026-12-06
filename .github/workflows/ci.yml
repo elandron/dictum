@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Installer pnpm (version lue dans package.json)
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Installer Node.js (version lue dans .nvmrc)
         uses: actions/setup-node@v6
