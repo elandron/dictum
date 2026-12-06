@@ -6,6 +6,16 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 
 > **Statut** : en développement. Phase 1, étape 1 : fondations du dépôt.
 
+## Documentation
+
+| Document                                                       | Contenu                                                |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| [Règles du jeu](docs/regles-du-jeu.md)                         | Cahier des charges de la jouabilité                    |
+| [Feuille de route — phase 1](docs/feuille-de-route-phase-1.md) | Étapes du projet, outils et avancement                 |
+| [Décisions d'architecture](docs/adr/README.md)                 | Les ADR : chaque choix structurant et sa justification |
+| [Contribuer](CONTRIBUTING.md)                                  | Flux de travail et conventions                         |
+| [Sécurité](SECURITY.md)                                        | Signaler une vulnérabilité                             |
+
 ## Structure du dépôt
 
 | Dossier           | Contenu                                                   |
@@ -13,7 +23,7 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 | `apps/client`     | Interface de l'Activité Discord                           |
 | `apps/server`     | Serveur de jeu : règles, persistance et temps réel        |
 | `packages/shared` | Types et protocole partagés entre le client et le serveur |
-| `docs/adr`        | Décisions d'architecture (ADR)                            |
+| `docs`            | Documentation du projet et décisions d'architecture       |
 
 ## Prérequis
 
@@ -24,14 +34,11 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 ## Démarrage
 
 ```bash
-pnpm install
+pnpm install   # installe les dépendances et les hooks Git
+pnpm check     # formatage, lint, types et tests, comme la CI
 ```
 
 Les commandes de développement seront ajoutées au fil des étapes.
-
-## Décisions d'architecture
-
-Chaque choix structurant est documenté dans [`docs/adr`](docs/adr/README.md).
 
 ## Licence
 
