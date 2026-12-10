@@ -1,0 +1,24 @@
+{
+  "name": "spike-discord",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prototype jetable : vérifier les hypothèses liées à Discord (issue #10)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "client": "vite",
+    "server": "node --env-file=.env --watch server/server.ts",
+    "tunnel": "cloudflared tunnel --url http://localhost:5173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "^2.5.0",
+    "vite": "^8.4.2",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "~6.0"
+  }
+}
