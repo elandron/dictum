@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 12 décembre 2026
 
-Ce document décrit l'architecture de Dictum en phase 1, selon le modèle [C4](https://c4model.com/) : le contexte, puis les conteneurs, puis les composants du serveur de jeu. Les choix structurants renvoient à leur ADR, et aux mesures du [prototype Discord](prototype-discord.md) qui les justifient. Les règles fonctionnelles sont celles des [Règles du jeu](regles-du-jeu.md).
+Ce document décrit l'architecture de Dictum en phase 1, selon le modèle [C4](https://c4model.com/) : le contexte, puis les conteneurs, puis les composants du serveur de jeu. Les choix structurants renvoient à leur ADR, et aux mesures du [prototype Discord](prototype-discord.md) qui les justifient. Les règles fonctionnelles sont celles des [Règles du jeu](regles-du-jeu.md), et les échanges entre client et serveur sont spécifiés dans le [protocole](protocole.md).
 
 ## Principes directeurs
 
@@ -27,11 +27,11 @@ flowchart TB
     dictum -->|"échange du code, identité du joueur"| api
 ```
 
-| Élément     | Rôle                                                                                                                                                                                                                    |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Joueur      | Utilisateur Discord, identifié par son compte                                                                                                                                                                           |
-| Discord     | Héberge l'Activité dans une iframe. Toutes les requêtes passent par son proxy (`<client_id>.discordsays.com/.proxy/…`), qui retire le préfixe `/.proxy` et les relaie vers l'URL configurée dans le portail développeur |
-| API Discord | Échange du code OAuth2 contre un jeton, puis identité du joueur. Sollicitée une fois par lancement                                                                                                                      |
+| Élément     | Rôle                                                                                                                                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Joueur      | Utilisateur Discord, identifié par son compte                                                                                                                                                                                 |
+| Discord     | Héberge l'Activité dans une iframe. Toutes les requêtes passent par son proxy (`<client_id>.discordsays.com/.proxy/…`), qui retire le préfixe `/.proxy` et les relaie vers l'URL configurée dans le portail développeur       |
+| API Discord | Échange du code OAuth2 contre un jeton, identité du joueur, et vérification que le joueur participe bien à l'instance annoncée ([ADR-0010](adr/0010-verification-instance-et-sessions.md)). Sollicitée une fois par lancement |
 
 ## Niveau 2 — Conteneurs
 
@@ -101,17 +101,17 @@ flowchart TB
     persistance --> db
 ```
 
-| Composant            | Responsabilité                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Passerelle WebSocket | Cycle de vie des connexions, ping de protocole pour détecter les coupures silencieuses, limitation de débit par joueur, validation des messages entrants par les schémas du protocole |
-| Authentification     | Échange du code OAuth2, vérification de l'identité auprès de Discord, émission et vérification des jetons de session de Dictum ([ADR-0008](adr/0008-jetons-de-session-dictum.md))     |
-| Présence et sessions | Joueurs connectés par salon et par mot du jour, délai de grâce de 20 s, plafond de 20 joueurs par salon, maintien du mot après minuit et reconnexion forcée au deuxième minuit        |
-| Service de partie    | Orchestration d'une action de jeu : charge la grille, fait valider l'essai par le moteur, enregistre le résultat, déclenche la diffusion                                              |
-| Moteur de jeu        | Règles pures : normalisation, validation, coloration, calcul du jour de jeu. Aucune dépendance au réseau ni à la base de données                                                      |
-| Mot du jour          | Dictionnaire embarqué et choix du mot de chaque jour de jeu                                                                                                                           |
-| Visibilité           | Pour chaque destinataire, calcule la vue à laquelle il a droit : couleurs seules, ou lettres pour un joueur qui a terminé, et uniquement les joueurs du même salon et du même mot     |
-| Diffusion            | Regroupe les changements et envoie un résumé à intervalle fixe. Placée derrière une interface : en mémoire en phase 1, sur un bus de messages partagé en phase 2                      |
-| Persistance          | Accès à PostgreSQL. Seul composant qui connaît le schéma de la base                                                                                                                   |
+| Composant            | Responsabilité                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passerelle WebSocket | Cycle de vie des connexions, ping de protocole pour détecter les coupures silencieuses, limitation de débit par joueur, validation des messages entrants par les schémas du protocole                                                                         |
+| Authentification     | Échange du code OAuth2, vérification de l'identité et de l'instance auprès de Discord, émission et vérification des jetons de session de Dictum ([ADR-0008](adr/0008-jetons-de-session-dictum.md), [ADR-0010](adr/0010-verification-instance-et-sessions.md)) |
+| Présence et sessions | Joueurs connectés par salon et par mot du jour, délai de grâce de 20 s, plafond de 20 joueurs par salon, maintien du mot après minuit et reconnexion forcée au deuxième minuit                                                                                |
+| Service de partie    | Orchestration d'une action de jeu : charge la grille, fait valider l'essai par le moteur, enregistre le résultat, déclenche la diffusion                                                                                                                      |
+| Moteur de jeu        | Règles pures : normalisation, validation, coloration, calcul du jour de jeu. Aucune dépendance au réseau ni à la base de données                                                                                                                              |
+| Mot du jour          | Dictionnaire embarqué et choix du mot de chaque jour de jeu                                                                                                                                                                                                   |
+| Visibilité           | Pour chaque destinataire, calcule la vue à laquelle il a droit : couleurs seules, ou lettres pour un joueur qui a terminé, et uniquement les joueurs du même salon et du même mot                                                                             |
+| Diffusion            | Regroupe les changements et envoie un résumé à intervalle fixe. Placée derrière une interface : en mémoire en phase 1, sur un bus de messages partagé en phase 2                                                                                              |
+| Persistance          | Accès à PostgreSQL. Seul composant qui connaît le schéma de la base                                                                                                                                                                                           |
 
 ### Exemple : le traitement d'un essai
 
@@ -141,15 +141,15 @@ Le mot du jour ne quitte jamais le serveur : le client ne reçoit que des couleu
 
 ## Répartition de l'état
 
-| Donnée                                        | Emplacement                                                 | Après un redémarrage du serveur                       |
-| --------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
-| Grilles et essais validés                     | PostgreSQL                                                  | Conservés                                             |
-| Appartenance des joueurs aux salons, par jour | PostgreSQL                                                  | Conservée                                             |
-| Mots du jour                                  | PostgreSQL ou calcul reproductible (à trancher à l'étape 4) | Conservés                                             |
-| Sessions des joueurs                          | PostgreSQL ou jeton signé (à trancher à la sous-étape 2.4)  | Conservées                                            |
-| Connexions WebSocket                          | Mémoire du serveur                                          | Perdues : les clients se reconnectent automatiquement |
-| Saisie en cours (lettres non validées)        | Mémoire du serveur                                          | Perdue, conformément aux règles du jeu                |
-| Présence et file d'affichage par salon        | Mémoire du serveur                                          | Reconstituée à mesure que les clients se reconnectent |
+| Donnée                                                                  | Emplacement                                                            | Après un redémarrage du serveur                       |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| Grilles et essais validés                                               | PostgreSQL                                                             | Conservés                                             |
+| Appartenance des joueurs aux salons, par jour                           | PostgreSQL                                                             | Conservée                                             |
+| Mots du jour                                                            | PostgreSQL ou calcul reproductible (à trancher à l'étape 4)            | Conservés                                             |
+| Sessions des joueurs (empreinte du jeton, salon vérifié, jour attribué) | PostgreSQL ([ADR-0010](adr/0010-verification-instance-et-sessions.md)) | Conservées                                            |
+| Connexions WebSocket                                                    | Mémoire du serveur                                                     | Perdues : les clients se reconnectent automatiquement |
+| Saisie en cours (lettres non validées)                                  | Mémoire du serveur                                                     | Perdue, conformément aux règles du jeu                |
+| Présence et file d'affichage par salon                                  | Mémoire du serveur                                                     | Reconstituée à mesure que les clients se reconnectent |
 
 À chaque (re)connexion, le client reçoit l'état complet dont il a besoin. Un redémarrage du serveur se traduit donc pour les joueurs par une brève reconnexion, sans perte de partie.
 
