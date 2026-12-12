@@ -45,5 +45,8 @@ jobs:
       - name: Vérifier les types
         run: pnpm typecheck
 
+      - name: Vérifier les règles de dépendance (ADR-0009)
+        run: pnpm check:boundaries
+
       - name: Tests
         run: pnpm test
