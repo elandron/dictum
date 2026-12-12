@@ -4,17 +4,19 @@ Jeu de mots quotidien multijoueur, en Activité Discord.
 
 Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le même pour tout le monde. Dans un salon Discord, chacun suit en direct la progression de ses amis (les couleurs, jamais les lettres), puis compare son résultat au classement du jour.
 
-> **Statut** : en développement. Phase 1, étape 1 : fondations du dépôt.
+> **Statut** : en développement. Phase 1, étape 2 : architecture et conception.
 
 ## Documentation
 
-| Document                                                       | Contenu                                                |
-| -------------------------------------------------------------- | ------------------------------------------------------ |
-| [Règles du jeu](docs/regles-du-jeu.md)                         | Cahier des charges de la jouabilité                    |
-| [Feuille de route — phase 1](docs/feuille-de-route-phase-1.md) | Étapes du projet, outils et avancement                 |
-| [Décisions d'architecture](docs/adr/README.md)                 | Les ADR : chaque choix structurant et sa justification |
-| [Contribuer](CONTRIBUTING.md)                                  | Flux de travail et conventions                         |
-| [Sécurité](SECURITY.md)                                        | Signaler une vulnérabilité                             |
+| Document                                                       | Contenu                                                                           |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Règles du jeu](docs/regles-du-jeu.md)                         | Cahier des charges de la jouabilité                                               |
+| [Feuille de route — phase 1](docs/feuille-de-route-phase-1.md) | Étapes du projet, outils et avancement                                            |
+| [Architecture](docs/architecture.md)                           | Contexte, conteneurs et composants du système, répartition de l'état, déploiement |
+| [Prototype Discord](docs/prototype-discord.md)                 | Mesures et conclusions sur le fonctionnement des Activités Discord                |
+| [Décisions d'architecture](docs/adr/README.md)                 | Les ADR : chaque choix structurant et sa justification                            |
+| [Contribuer](CONTRIBUTING.md)                                  | Flux de travail et conventions                                                    |
+| [Sécurité](SECURITY.md)                                        | Signaler une vulnérabilité                                                        |
 
 ## Structure du dépôt
 
