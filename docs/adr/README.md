@@ -12,3 +12,5 @@ Pour en créer un, copier [`0000-modele.md`](0000-modele.md) en le numérotant �
 | [0004](0004-outillage-qualite-et-ci.md)              | Outillage qualité et intégration continue                                         | Accepté |
 | [0005](0005-typescript-6.md)                         | TypeScript 6 en attendant la compatibilité de typescript-eslint avec TypeScript 7 | Accepté |
 | [0006](0006-flux-de-travail-git.md)                  | Flux de travail Git                                                               | Accepté |
+| [0007](0007-client-dans-un-conteneur-distinct.md)    | Servir le client web dans un conteneur distinct du serveur de jeu                 | Accepté |
+| [0008](0008-jetons-de-session-dictum.md)             | Authentifier les connexions par un jeton de session émis par Dictum               | Accepté |
