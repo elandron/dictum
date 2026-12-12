@@ -13,5 +13,7 @@ Pour en créer un, copier [`0000-modele.md`](0000-modele.md) en le numérotant �
 | [0005](0005-typescript-6.md)                         | TypeScript 6 en attendant la compatibilité de typescript-eslint avec TypeScript 7 | Accepté                                    |
 | [0006](0006-flux-de-travail-git.md)                  | Flux de travail Git                                                               | Accepté                                    |
 | [0007](0007-client-dans-un-conteneur-distinct.md)    | Servir le client web dans un conteneur distinct du serveur de jeu                 | Accepté                                    |
-| [0008](0008-jetons-de-session-dictum.md)             | Authentifier les connexions par un jeton de session émis par Dictum               | Accepté                                    |
+| [0008](0008-jetons-de-session-dictum.md)             | Authentifier les connexions par un jeton de session émis par Dictum               | Accepté, format précisé par l'ADR-0010     |
 | [0009](0009-decoupage-du-monorepo.md)                | Découpage du monorepo et sens des dépendances                                     | Accepté                                    |
+| [0010](0010-verification-instance-et-sessions.md)    | Vérifier l'instance Discord et stocker les sessions en base                       | Accepté                                    |
+| [0011](0011-principes-du-protocole.md)               | Principes du protocole temps réel                                                 | Accepté                                    |
