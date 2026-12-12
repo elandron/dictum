@@ -223,7 +223,9 @@ importers:
 
   apps/server: {}
 
-  packages/shared: {}
+  packages/game: {}
+
+  packages/protocol: {}
 
 packages:
 

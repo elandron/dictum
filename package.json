@@ -17,7 +17,8 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "vitest run --passWithNoTests",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:boundaries && pnpm test",
+    "check:boundaries": "node scripts/check-boundaries.js"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -61,7 +61,7 @@ flowchart LR
 | Serveur de jeu | Node.js, Fastify, WebSocket (`ws`)                        | Authentification, règles du jeu, présence, diffusion en temps réel                                                                                             |
 | PostgreSQL     | PostgreSQL                                                | Données durables : grilles, essais, appartenance aux salons, mots du jour, sessions                                                                            |
 
-Le client web et le serveur de jeu partagent les types et les schémas du protocole (`packages/shared`), vérifiés à la compilation ([ADR-0002](adr/0002-monorepo-pnpm-typescript-node.md)).
+Le client web et le serveur de jeu partagent les schémas et les types du protocole (`packages/protocol`), vérifiés à la compilation. Les règles du jeu vivent dans un package sans aucune dépendance (`packages/game`), utilisé par le serveur. Le découpage et le sens des dépendances sont fixés par l'[ADR-0009](adr/0009-decoupage-du-monorepo.md).
 
 ## Niveau 3 — Composants du serveur de jeu
 

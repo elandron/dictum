@@ -1,0 +1,14 @@
+{
+  "name": "@dictum/game",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Règles du jeu : normalisation, validation, coloration et jour de jeu. Sans aucune dépendance (ADR-0009)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
