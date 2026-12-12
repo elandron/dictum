@@ -1,8 +1,14 @@
 {
-  "name": "@dictum/shared",
+  "name": "@dictum/protocol",
   "version": "0.0.0",
   "private": true,
-  "description": "Types et protocole partagés entre le client et le serveur",
+  "description": "Messages échangés entre le client et le serveur : schémas et types (ADR-0009)",
   "license": "AGPL-3.0-only",
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
 }
