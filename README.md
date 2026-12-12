@@ -20,12 +20,14 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 
 ## Structure du dépôt
 
-| Dossier           | Contenu                                                   |
-| ----------------- | --------------------------------------------------------- |
-| `apps/client`     | Interface de l'Activité Discord                           |
-| `apps/server`     | Serveur de jeu : règles, persistance et temps réel        |
-| `packages/shared` | Types et protocole partagés entre le client et le serveur |
-| `docs`            | Documentation du projet et décisions d'architecture       |
+| Dossier             | Contenu                                             |
+| ------------------- | --------------------------------------------------- |
+| `apps/client`       | Interface de l'Activité Discord                     |
+| `apps/server`       | Serveur de jeu : règles, persistance et temps réel  |
+| `packages/game`     | Règles du jeu, sans aucune dépendance               |
+| `packages/protocol` | Messages échangés entre le client et le serveur     |
+| `scripts`           | Scripts de vérification du dépôt                    |
+| `docs`              | Documentation du projet et décisions d'architecture |
 
 ## Prérequis
 
