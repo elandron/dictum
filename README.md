@@ -14,6 +14,7 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 | [Feuille de route — phase 1](docs/feuille-de-route-phase-1.md) | Étapes du projet, outils et avancement                                            |
 | [Architecture](docs/architecture.md)                           | Contexte, conteneurs et composants du système, répartition de l'état, déploiement |
 | [Protocole](docs/protocole.md)                                 | Messages, erreurs et règles d'échange entre le client et le serveur               |
+| [Modèle de données](docs/modele-de-donnees.md)                 | Tables, contraintes et requêtes clés de la base PostgreSQL                        |
 | [Prototype Discord](docs/prototype-discord.md)                 | Mesures et conclusions sur le fonctionnement des Activités Discord                |
 | [Décisions d'architecture](docs/adr/README.md)                 | Les ADR : chaque choix structurant et sa justification                            |
 | [Contribuer](CONTRIBUTING.md)                                  | Flux de travail et conventions                                                    |

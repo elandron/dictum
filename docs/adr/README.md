@@ -17,3 +17,4 @@ Pour en créer un, copier [`0000-modele.md`](0000-modele.md) en le numérotant �
 | [0009](0009-decoupage-du-monorepo.md)                | Découpage du monorepo et sens des dépendances                                     | Accepté                                    |
 | [0010](0010-verification-instance-et-sessions.md)    | Vérifier l'instance Discord et stocker les sessions en base                       | Accepté                                    |
 | [0011](0011-principes-du-protocole.md)               | Principes du protocole temps réel                                                 | Accepté                                    |
+| [0012](0012-drizzle-orm.md)                          | Accéder à PostgreSQL avec Drizzle ORM 0.45                                        | Accepté                                    |

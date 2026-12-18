@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 12 décembre 2026
 
-Ce document décrit l'architecture de Dictum en phase 1, selon le modèle [C4](https://c4model.com/) : le contexte, puis les conteneurs, puis les composants du serveur de jeu. Les choix structurants renvoient à leur ADR, et aux mesures du [prototype Discord](prototype-discord.md) qui les justifient. Les règles fonctionnelles sont celles des [Règles du jeu](regles-du-jeu.md), et les échanges entre client et serveur sont spécifiés dans le [protocole](protocole.md).
+Ce document décrit l'architecture de Dictum en phase 1, selon le modèle [C4](https://c4model.com/) : le contexte, puis les conteneurs, puis les composants du serveur de jeu. Les choix structurants renvoient à leur ADR, et aux mesures du [prototype Discord](prototype-discord.md) qui les justifient. Les règles fonctionnelles sont celles des [Règles du jeu](regles-du-jeu.md), les échanges entre client et serveur sont spécifiés dans le [protocole](protocole.md), et les données durables dans le [modèle de données](modele-de-donnees.md).
 
 ## Principes directeurs
 
@@ -111,7 +111,7 @@ flowchart TB
 | Mot du jour          | Dictionnaire embarqué et choix du mot de chaque jour de jeu                                                                                                                                                                                                   |
 | Visibilité           | Pour chaque destinataire, calcule la vue à laquelle il a droit : couleurs seules, ou lettres pour un joueur qui a terminé, et uniquement les joueurs du même salon et du même mot                                                                             |
 | Diffusion            | Regroupe les changements et envoie un résumé à intervalle fixe. Placée derrière une interface : en mémoire en phase 1, sur un bus de messages partagé en phase 2                                                                                              |
-| Persistance          | Accès à PostgreSQL. Seul composant qui connaît le schéma de la base                                                                                                                                                                                           |
+| Persistance          | Accès à PostgreSQL avec Drizzle ORM ([ADR-0012](adr/0012-drizzle-orm.md)). Seul composant qui connaît le schéma de la base, spécifié dans le [modèle de données](modele-de-donnees.md)                                                                        |
 
 ### Exemple : le traitement d'un essai
 
@@ -145,7 +145,7 @@ Le mot du jour ne quitte jamais le serveur : le client ne reçoit que des couleu
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
 | Grilles et essais validés                                               | PostgreSQL                                                             | Conservés                                             |
 | Appartenance des joueurs aux salons, par jour                           | PostgreSQL                                                             | Conservée                                             |
-| Mots du jour                                                            | PostgreSQL ou calcul reproductible (à trancher à l'étape 4)            | Conservés                                             |
+| Mots du jour                                                            | PostgreSQL (`daily_words`), mode de remplissage décidé à l'étape 4     | Conservés                                             |
 | Sessions des joueurs (empreinte du jeton, salon vérifié, jour attribué) | PostgreSQL ([ADR-0010](adr/0010-verification-instance-et-sessions.md)) | Conservées                                            |
 | Connexions WebSocket                                                    | Mémoire du serveur                                                     | Perdues : les clients se reconnectent automatiquement |
 | Saisie en cours (lettres non validées)                                  | Mémoire du serveur                                                     | Perdue, conformément aux règles du jeu                |
