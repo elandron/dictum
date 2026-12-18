@@ -4,7 +4,7 @@ Jeu de mots quotidien multijoueur, en Activité Discord.
 
 Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le même pour tout le monde. Dans un salon Discord, chacun suit en direct la progression de ses amis (les couleurs, jamais les lettres), puis compare son résultat au classement du jour.
 
-> **Statut** : en développement. Phase 1, étape 2 : architecture et conception.
+> **Statut** : en développement. Phase 1, étape 3 : logique de jeu. Avancement détaillé dans la [feuille de route](docs/feuille-de-route-phase-1.md).
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 # Dictum — Feuille de route phase 1
 
-Dernière mise à jour : 6 décembre 2026 (version 0.3)
+Dernière mise à jour : 18 décembre 2026 (version 0.4)
 
 ## Objet et statut du document
 
@@ -54,6 +54,8 @@ Le calendrier tient compte du projet mené en parallèle des cours, à un rythme
 
 Si le temps manque, le classement (étape 9), fonctionnalité secondaire selon les règles du jeu, peut être reporté après la publication sans compromettre l'expérience de jeu. Les dates de fin de bloc sont reportées sur les jalons GitHub.
 
+**Avancement au 18 décembre 2026** : étapes 0 à 2 terminées, avec deux jours d'avance sur l'étape 2. Le calendrier est maintenu.
+
 ## Bloc A — Fondations
 
 ### Étape 0 — Cadrage · 4 décembre 2026 (terminée)
@@ -66,7 +68,7 @@ Si le temps manque, le classement (étape 9), fonctionnalité secondaire selon l
 Mettre en place le cadre de travail avant la première ligne de code.
 
 - [x] Dépôt **GitHub** public sous licence **AGPL-3.0** (ADR-0003), commits signés et vérifiés.
-- [x] Monorepo **pnpm workspaces** (`apps/client`, `apps/server`, `packages/shared`), **Node.js 26** et pnpm figés dans le dépôt (ADR-0002).
+- [x] Monorepo **pnpm workspaces** (`apps/client`, `apps/server`, `packages/shared`, renommé `packages/protocol` à l'étape 2), **Node.js 26** et pnpm figés dans le dépôt (ADR-0002).
 - [x] **TypeScript 6.0** en mode strict renforcé, **ESLint** (typescript-eslint, règles fondées sur les types), **Prettier**, **Vitest** (ADR-0004). TypeScript 7 écarté tant que typescript-eslint ne le prend pas en charge (ADR-0005).
 - [x] Contrôles avant commit avec **Lefthook**, messages vérifiés par **commitlint** (Conventional Commits).
 - [x] Intégration continue **GitHub Actions** (formatage, lint, types, tests), obligatoire pour fusionner.
@@ -108,18 +110,47 @@ Mettre en place le cadre de travail avant la première ligne de code.
 - Les types de TypeScript 6.0 couvrent-ils l'API Temporal, activée par défaut dans Node 26 et utile au calcul du jour de jeu ? À vérifier à l'étape 3.
 - Drizzle ou Prisma pour l'accès à la base : à trancher à l'étape 2.
 
-### Étape 2 — Architecture et conception · 7–20 décembre 2026
+### Étape 2 — Architecture et conception · 7–18 décembre 2026 (terminée)
 
 Concevoir avant de coder, et le documenter.
 
-- **Prototype jetable Discord**, limité dans le temps, pour vérifier les hypothèses dont dépend l'architecture : passage des WebSockets par le proxy de Discord et latence, informations fournies par l'Embedded App SDK (identifiant du salon notamment), fonctionnement sur mobile. Son code ne va pas sur `main` ; ses conclusions sont consignées dans `docs/`. Le détail est défini au début de l'étape.
-- Schéma d'architecture (modèle **C4**, dessiné en **Mermaid** dans le dépôt).
-- Découpage du monorepo : isolement de la logique de jeu dans un package dédié, sans dépendance au réseau ni à la base de données.
-- Protocole client–serveur : liste des messages WebSocket, décrits par des schémas **Zod** partagés entre client et serveur, qui servent à la fois de types et de validation.
-- Modèle de données (joueurs, grilles, essais, appartenance aux salons, mots du jour).
-- Règles de filtrage côté serveur : ce que chaque joueur a le droit de recevoir (voir le tableau de visibilité des règles du jeu).
-- Environnement local reproductible avec **Docker Compose** (PostgreSQL).
-- ADR pour chaque choix structurant de cette étape, dont l'outil d'accès à la base.
+- [x] **Prototype jetable Discord** (branche `spike/10-prototype-discord`, non fusionnée) : WebSockets, latence, SDK, mobile et participants mesurés sur trois plateformes. Conclusions dans [Prototype Discord](prototype-discord.md).
+- [x] **Architecture** selon le modèle C4 : contexte, conteneurs, composants du serveur, répartition de l'état et déploiement. Client web servi par un conteneur distinct (ADR-0007), jetons de session émis par Dictum (ADR-0008). Voir [Architecture](architecture.md).
+- [x] **Découpage du monorepo** : `packages/game` (règles pures, sans aucune dépendance) et `packages/protocol`, packages consommés directement en TypeScript, avec `erasableSyntaxOnly` et un contrôle des dépendances en CI (ADR-0009).
+- [x] **Protocole client–serveur** : authentification avec vérification de l'instance auprès de Discord, sessions stockées en base (ADR-0010), messages JSON validés par Zod, vue du salon complète et filtrée par destinataire, essais idempotents, version unique (ADR-0011). Voir [Protocole](protocole.md).
+- [x] **Modèle de données** : six tables, règles critiques garanties par des contraintes, couleurs et classement non stockés, schéma de référence testé sur PostgreSQL 19. Drizzle ORM 0.45 (ADR-0012). Voir [Modèle de données](modele-de-donnees.md).
+- [x] **Environnement local** : PostgreSQL 19 avec Docker Compose, quatre commandes `pnpm db:*`, configuration vérifiée en CI (ADR-0013).
+
+### Bilan de l'étape 2
+
+**Ce qui a bien marché**
+
+- **Le prototype a changé la conception, comme prévu.** Trois constats mesurés en une session ont directement façonné le protocole : sur mobile, une coupure est silencieuse ; la liste des participants de Discord ne reflète pas la connexion ; l'adresse IP des joueurs est invisible. Sans prototype, ces points auraient été découverts au bloc B, avec du code à reprendre.
+- **Décider avant de rédiger** : chaque sous-étape a commencé par des propositions argumentées, validées avant l'écriture des documents. Aucun document n'a eu à être réécrit.
+- **Tout livrable a été vérifié avant livraison** : syntaxe des diagrammes, `pnpm check` sur une copie complète du dépôt, schéma SQL exécuté sur PostgreSQL puis sur PostgreSQL 19. Ces vérifications ont détecté deux défauts avant qu'ils n'atteignent le dépôt : un champ de log écrasé dans le serveur du prototype, et un ordre de classement contraire aux règles.
+- **Une faille de sécurité trouvée à la conception** : le salon d'un joueur aurait pu être falsifié par le client. Il est désormais vérifié auprès de Discord (ADR-0010).
+- **L'état actuel des outils a été vérifié avant chaque choix**, conformément au bilan de l'étape 1 : PostgreSQL 19, Drizzle 1.0 encore en release candidate, Prisma 7. Ces vérifications ont orienté trois ADR.
+- **Le calendrier est tenu** : étape terminée le 18 décembre, pour une échéance au 20.
+
+**Ce qui a coûté plus cher que prévu**
+
+- **Le prototype a perdu une partie de ses données** : la plateforme de chaque connexion n'était pas transmise au serveur, et l'authentification n'avait lieu qu'au chargement de la page. Les notes des testeurs ont permis de compléter l'analyse.
+- **Un scénario n'a pas pu être mené** : le lancement en message privé, qui reste un risque ouvert.
+- **Le formatage des livraisons** : mis en forme hors du dépôt, les fichiers ne suivaient pas la configuration de Prettier. Les hooks Git l'ont corrigé au commit, sans conséquence.
+- **Certains fichiers ne peuvent pas être livrés entiers** (`package.json`, qui contient les dépendances, et les fichiers de `.github`, protégés) : ils sont modifiés par des commandes ciblées ou des extraits à insérer.
+
+**Ce qu'on en retient**
+
+- Toute livraison est testée sur une copie complète du dépôt, avec sa propre configuration, avant d'être transmise.
+- Un prototype doit être essayé à blanc avant la session de mesure, pour vérifier que chaque donnée attendue remonte bien.
+- Un document de spécification qui contient du code (SQL, configuration) est exécuté, pas seulement relu.
+
+**Changements décidés pour la suite**
+
+- **L'ordre logique de jeu puis dictionnaire est confirmé** : le script du dictionnaire réutilisera la normalisation de `packages/game`.
+- **L'étape 5 s'enrichit** de quatre points issus de l'étape 2 : jeton de bot Discord, nouvel essai du lancement en message privé, choix du nom affiché, tunnel de développement à adresse fixe.
+- **Les étapes 6, 11, 12 et 14 intègrent les décisions de conception** : transaction d'enregistrement des essais, schéma Drizzle conforme au schéma de référence, exécution directe de TypeScript en production à vérifier, version exacte de PostgreSQL en production, durées de conservation des données.
+- **Le schéma de référence sert de test d'acceptation** : à l'étape 6, la base créée par les migrations Drizzle devra être identique à celle produite par le schéma du document.
 
 ### Étape 3 — Logique de jeu · 21 décembre 2026 – 3 janvier 2027
 
@@ -127,6 +158,7 @@ Coder les règles comme un module autonome, sans réseau ni base de données.
 
 - Algorithme de coloration, lettres en double comprises, normalisation des saisies, validation des essais, états d'une partie.
 - Calcul du jour de jeu (minuit, Europe/Paris), passages à l'heure d'été et d'hiver compris, avec l'API **Temporal** si TypeScript 6 la prend en charge.
+- Fonctions placées dans `packages/game`, sans aucune dépendance (ADR-0009), notamment le calcul des couleurs, qui ne sont jamais stockées (voir le modèle de données).
 - Développé en TDD avec **Vitest**, avec un objectif de couverture élevé sur ce module : c'est le cœur métier du jeu.
 
 ### Étape 4 — Dictionnaire · 4–17 janvier 2027
@@ -136,7 +168,7 @@ Construire les listes de mots, données centrales du jeu.
 - Choisir une source de dictionnaire français libre, en vérifiant sa licence.
 - Script de construction reproductible, qui réutilise la normalisation de la logique de jeu (accents, Ç, Œ, Æ) : exclusion des mots composés, filtre 5–10 lettres, liste des mots acceptés et liste des mots à deviner.
 - Liste noire des mots injurieux ou sensibles, versionnée dans le dépôt.
-- Méthode de tirage du mot du jour : sans répétition, imprévisible pour les joueurs, mais reproductible pour le serveur.
+- Méthode de tirage du mot du jour : sans répétition, imprévisible pour les joueurs, mais reproductible pour le serveur. Elle détermine comment la table `daily_words` est remplie (voir le modèle de données).
 
 ## Bloc B — Développement de l'Activité
 
@@ -148,6 +180,10 @@ Faire tourner une première version minimale dans Discord, de bout en bout. Le p
 - Client **React** construit avec **Vite**, connecté à Discord par l'**Embedded App SDK**.
 - Authentification OAuth2 : le serveur échange le code contre un jeton, sans jamais exposer le secret au client.
 - Accès depuis Discord en local grâce à un tunnel **cloudflared**, et configuration des URL Mappings.
+- Jeton de bot de l'application, nécessaire à la vérification des instances (ADR-0010), conservé côté serveur uniquement.
+- Nouvel essai du lancement en message privé et en groupe privé, risque ouvert par le prototype.
+- Choix du nom affiché : nom global Discord, ou pseudonyme propre au serveur (permission supplémentaire).
+- Tunnel cloudflared nommé, à adresse fixe, pour ne plus modifier l'URL Mapping à chaque lancement.
 - Critère de fin : deux comptes lancent l'Activité dans un même salon vocal et se voient mutuellement.
 
 ### Étape 6 — Serveur de jeu et persistance · 25 janvier – 14 février 2027
@@ -155,12 +191,12 @@ Faire tourner une première version minimale dans Discord, de bout en bout. Le p
 Implémenter les règles côté serveur, qui fait autorité.
 
 - Serveur **Node.js** avec **Fastify** et WebSocket (**@fastify/websocket**, basé sur **ws**).
-- Base **PostgreSQL**, schéma et migrations versionnées avec l'outil retenu à l'étape 2.
-- Authentification de chaque connexion WebSocket à partir de l'identité Discord.
+- Base **PostgreSQL 19**, schéma **Drizzle ORM 0.45** conforme au schéma de référence du modèle de données, migrations SQL générées, relues et versionnées (ADR-0012).
+- Route `POST /api/token` avec vérification de l'instance auprès de Discord, sessions en base, authentification de chaque connexion WebSocket par son premier message (ADR-0010, [Protocole](protocole.md)).
 - Le mot du jour ne quitte jamais le serveur : validation et coloration sont faites côté serveur.
-- Sauvegarde de chaque essai, reprise de la grille à la reconnexion.
+- Sauvegarde de chaque essai par la transaction de référence (verrouillage de la grille, idempotence par `guess_id`), reprise de la grille à la reconnexion.
 - Sessions et changement de jour : délai de grâce de 20 secondes, maintien du mot après minuit, reconnexion forcée au deuxième minuit.
-- Limitation du débit des messages par joueur, plafond de 20 joueurs par salon.
+- Limitation du débit des messages par joueur, plafond de 20 joueurs par salon, ping de protocole et codes de fermeture définis par le protocole.
 - Tests d'intégration sur une vraie base PostgreSQL lancée par **Testcontainers**.
 
 ### Étape 7 — Temps réel multijoueur · 15–28 février 2027
@@ -209,6 +245,8 @@ Rendre l'application livrable et exploitable. L'intégration continue de base (t
 - Versions publiées sur tag Git, avec versionnage sémantique et changelog générés automatiquement.
 - Observabilité : logs structurés avec **Pino**, métriques Prometheus exposées par **prom-client**, sondes `/healthz` et `/readyz`.
 - Arrêt propre sur SIGTERM et reconnexion automatique des clients.
+- Vérification de l'exécution directe de TypeScript par Node.js en production ; à défaut, regroupement du serveur en un fichier JavaScript (ADR-0009).
+- Choix du serveur de fichiers statiques du client web (ADR-0007).
 
 ### Étape 12 — Infrastructure de production · 5–18 avril 2027
 
@@ -218,7 +256,8 @@ Déployer sur un serveur décrit entièrement en code.
 - Création du serveur, du pare-feu et des enregistrements DNS avec **OpenTofu** (compatible Terraform).
 - Configuration et durcissement du serveur avec **Ansible** : accès SSH par clé uniquement, pare-feu, mises à jour de sécurité automatiques, installation de Docker.
 - Exécution avec **Docker Compose**, derrière le reverse proxy **Traefik** qui gère les certificats TLS (Let's Encrypt).
-- Secrets chiffrés dans le dépôt avec **SOPS** et **age**.
+- Secrets chiffrés dans le dépôt avec **SOPS** et **age**, dont le secret OAuth2 et le jeton de bot Discord.
+- Image PostgreSQL 19 épinglée à une version exacte (ADR-0013).
 - Déploiement continu par **GitHub Actions** : à chaque version publiée, migration de la base puis redémarrage maîtrisé.
 - Sauvegardes automatiques de PostgreSQL vers un stockage objet compatible S3, avec une restauration réellement testée.
 - Surveillance : alerte si le service est indisponible, et suivi des métriques principales.
@@ -240,7 +279,8 @@ Remplir les obligations légales et celles de Discord avant d'ouvrir le jeu au p
 
 - Inventaire des données personnelles conservées (identifiants Discord, grilles, appartenance aux salons), durée de conservation, conformité au **RGPD**.
 - Rédaction d'une politique de confidentialité et de conditions d'utilisation, exigées pour la vérification par Discord.
-- Procédure de suppression des données sur demande d'un joueur.
+- Procédure de suppression des données sur demande d'un joueur (suppression en cascade prévue par le modèle de données), avec révocation de ses sessions.
+- Durées de conservation des grilles et des appartenances aux salons, purge des sessions expirées.
 - Vérification du respect des conditions et de la politique développeur de Discord.
 
 ### Étape 15 — Lancement et vérification Discord · 3–16 mai 2027
@@ -266,52 +306,66 @@ Clore la phase et préparer la suite.
 
 Les choix suivent trois critères : l'outil est adapté au besoin, il est répandu dans l'industrie, et il resservira en phase 2 ou en entreprise. Chaque ligne est confirmée par un ADR au moment de son adoption.
 
-| Outil                              | Usage                                           | Pourquoi ce choix                                                                                                                                | Alternative écartée                                                                           |
-| ---------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| TypeScript                         | Langage du client et du serveur                 | Un seul langage et des types partagés : le protocole client–serveur est vérifié à la compilation. L'Embedded App SDK est lui-même en TypeScript. | Go côté serveur : performant, mais deux langages et pas de types partagés.                    |
-| pnpm workspaces                    | Monorepo client / serveur / partagé             | Rapide, strict sur les dépendances, gestion native des sous-projets.                                                                             | Plusieurs dépôts : synchronisation des versions pénible.                                      |
-| React + Vite                       | Client de l'Activité                            | Bibliothèque d'interface la plus répandue, Vite est le standard actuel pour le build.                                                            | Svelte : léger, mais moins demandé sur le marché.                                             |
-| Fastify + ws                       | Serveur HTTP et WebSocket                       | Performant, validation et logs intégrés ; WebSocket « brut » pour maîtriser et mesurer le protocole.                                             | Socket.IO ou Colyseus : pratiques, mais masquent le protocole qu'on veut justement concevoir. |
-| Zod                                | Schémas des messages                            | Un même schéma donne le type et la validation à l'exécution.                                                                                     | Validation manuelle : source d'erreurs.                                                       |
-| PostgreSQL                         | Données durables                                | Standard du marché, accessible en réseau, donc prêt pour plusieurs instances en phase 2.                                                         | SQLite : parfait sur un serveur, bloquant dès qu'on en a plusieurs.                           |
-| Drizzle ORM                        | Requêtes et migrations                          | Proche du SQL, typé, migrations versionnées.                                                                                                     | Prisma : très répandu, mais plus lourd et plus éloigné du SQL (à arbitrer).                   |
-| Vitest, Testcontainers, Playwright | Tests unitaires, d'intégration, de bout en bout | Standards actuels de l'écosystème ; Testcontainers teste contre une vraie base.                                                                  | Jest : plus lent avec TypeScript et Vite.                                                     |
-| GitHub + GitHub Actions            | Code, suivi, CI/CD, registre d'images           | Visible par les recruteurs, tout est intégré au même endroit.                                                                                    | GitLab : excellent, mais moins visible pour un portfolio.                                     |
-| Docker + Docker Compose            | Exécution en développement et en production     | Standard de fait ; les images seront reprises telles quelles par Kubernetes en phase 2.                                                          | Exécution directe sur le serveur : non reproductible.                                         |
-| Traefik                            | Reverse proxy et TLS                            | Configuration automatique à partir des conteneurs Docker ; c'est aussi le contrôleur d'entrée par défaut de K3s en phase 2.                      | Caddy : plus simple, mais sans continuité avec la phase 2.                                    |
-| OpenTofu                           | Création de l'infrastructure                    | Infrastructure as code au standard Terraform, sous licence libre.                                                                                | Terraform : même langage, licence plus restrictive (à arbitrer).                              |
-| Ansible                            | Configuration des serveurs                      | Standard répandu, sans agent, réutilisable pour préparer les nœuds de la phase 2.                                                                | Scripts shell : non idempotents, difficiles à maintenir.                                      |
-| SOPS + age                         | Secrets chiffrés dans Git                       | Simple, sans serveur à gérer, et compatible avec le GitOps de la phase 2.                                                                        | Vault : surdimensionné pour un seul serveur.                                                  |
-| Pino + prom-client                 | Logs et métriques                               | Formats standards (JSON, Prometheus) collectés tels quels en phase 2.                                                                            | Logs en texte libre : inexploitables à grande échelle.                                        |
-| Trivy                              | Analyse de sécurité des images                  | Libre, rapide, très répandu en CI.                                                                                                               | Aucune analyse : risque non maîtrisé.                                                         |
-| k6                                 | Tests de charge                                 | Scénarios scriptables, gestion native des WebSockets, résultats chiffrés.                                                                        | Artillery : proche, moins répandu.                                                            |
-| cloudflared                        | Tunnel de développement                         | Gratuit, utilisé par le guide officiel de Discord pour développer une Activité.                                                                  | ngrok : limites de la version gratuite.                                                       |
+| Outil                              | Usage                                           | Pourquoi ce choix                                                                                                                                          | Alternative écartée                                                                                                          |
+| ---------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript                         | Langage du client et du serveur                 | Un seul langage et des types partagés : le protocole client–serveur est vérifié à la compilation. L'Embedded App SDK est lui-même en TypeScript.           | Go côté serveur : performant, mais deux langages et pas de types partagés.                                                   |
+| pnpm workspaces                    | Monorepo client / serveur / partagé             | Rapide, strict sur les dépendances, gestion native des sous-projets.                                                                                       | Plusieurs dépôts : synchronisation des versions pénible.                                                                     |
+| React + Vite                       | Client de l'Activité                            | Bibliothèque d'interface la plus répandue, Vite est le standard actuel pour le build.                                                                      | Svelte : léger, mais moins demandé sur le marché.                                                                            |
+| Fastify + ws                       | Serveur HTTP et WebSocket                       | Performant, validation et logs intégrés ; WebSocket « brut » pour maîtriser et mesurer le protocole.                                                       | Socket.IO ou Colyseus : pratiques, mais masquent le protocole qu'on veut justement concevoir.                                |
+| Zod                                | Schémas des messages                            | Un même schéma donne le type et la validation à l'exécution.                                                                                               | Validation manuelle : source d'erreurs.                                                                                      |
+| PostgreSQL 19                      | Données durables                                | Standard du marché, accessible en réseau, donc prêt pour plusieurs instances en phase 2. Version la plus récente, pour la durée de maintenance (ADR-0013). | SQLite : bloquant dès qu'on a plusieurs serveurs ; PostgreSQL 18 : plus éprouvé, mais migration de version majeure plus tôt. |
+| Drizzle ORM 0.45                   | Requêtes et migrations                          | Proche du SQL, typé, sans génération de code, migrations SQL versionnées (ADR-0012).                                                                       | Prisma 7 : très répandu, mais génération de code et éloigné du SQL ; Drizzle 1.0 : encore en release candidate.              |
+| Vitest, Testcontainers, Playwright | Tests unitaires, d'intégration, de bout en bout | Standards actuels de l'écosystème ; Testcontainers teste contre une vraie base.                                                                            | Jest : plus lent avec TypeScript et Vite.                                                                                    |
+| GitHub + GitHub Actions            | Code, suivi, CI/CD, registre d'images           | Visible par les recruteurs, tout est intégré au même endroit.                                                                                              | GitLab : excellent, mais moins visible pour un portfolio.                                                                    |
+| Docker + Docker Compose            | Exécution en développement et en production     | Standard de fait ; les images seront reprises telles quelles par Kubernetes en phase 2.                                                                    | Exécution directe sur le serveur : non reproductible.                                                                        |
+| Traefik                            | Reverse proxy et TLS                            | Configuration automatique à partir des conteneurs Docker ; c'est aussi le contrôleur d'entrée par défaut de K3s en phase 2.                                | Caddy : plus simple, mais sans continuité avec la phase 2.                                                                   |
+| OpenTofu                           | Création de l'infrastructure                    | Infrastructure as code au standard Terraform, sous licence libre.                                                                                          | Terraform : même langage, licence plus restrictive (à arbitrer).                                                             |
+| Ansible                            | Configuration des serveurs                      | Standard répandu, sans agent, réutilisable pour préparer les nœuds de la phase 2.                                                                          | Scripts shell : non idempotents, difficiles à maintenir.                                                                     |
+| SOPS + age                         | Secrets chiffrés dans Git                       | Simple, sans serveur à gérer, et compatible avec le GitOps de la phase 2.                                                                                  | Vault : surdimensionné pour un seul serveur.                                                                                 |
+| Pino + prom-client                 | Logs et métriques                               | Formats standards (JSON, Prometheus) collectés tels quels en phase 2.                                                                                      | Logs en texte libre : inexploitables à grande échelle.                                                                       |
+| Trivy                              | Analyse de sécurité des images                  | Libre, rapide, très répandu en CI.                                                                                                                         | Aucune analyse : risque non maîtrisé.                                                                                        |
+| k6                                 | Tests de charge                                 | Scénarios scriptables, gestion native des WebSockets, résultats chiffrés.                                                                                  | Artillery : proche, moins répandu.                                                                                           |
+| cloudflared                        | Tunnel de développement                         | Gratuit, utilisé par le guide officiel de Discord pour développer une Activité.                                                                            | ngrok : limites de la version gratuite.                                                                                      |
 
 ## Points à arbitrer
 
 Ces questions sont tranchées par un ADR à l'étape indiquée.
 
-| Question                         | Options                                                                                                    | Étape            |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- |
-| Hypothèses liées à Discord       | Proxy et WebSockets, latence, informations du SDK, mobile : vérifiées par le prototype                     | 2                |
-| Découpage du monorepo            | Logique de jeu dans un package dédié ou dans `packages/shared`                                             | 2                |
-| Outil d'accès à la base          | Drizzle ORM ou Prisma                                                                                      | 2                |
-| Ordre des étapes 3 et 4          | Logique de jeu puis dictionnaire (ordre actuel), à confirmer                                               | 2                |
-| Calcul du jour de jeu            | API Temporal (si les types de TypeScript 6 la couvrent) ou bibliothèque de dates                           | 3                |
-| Source du dictionnaire           | Listes françaises libres, à comparer selon leur licence et leur couverture des formes conjuguées           | 4                |
-| Environnement intermédiaire      | Un environnement de préproduction en plus du développement et de la production, ou non                     | 10               |
-| Suivi des erreurs applicatives   | Service dédié (type Sentry) ou logs seuls                                                                  | 11               |
-| Outil d'infrastructure as code   | OpenTofu ou Terraform                                                                                      | 12               |
-| Hébergeur du VPS                 | Fournisseurs européens à comparer sur le prix, l'API et la région                                          | 12               |
-| Surveillance                     | Prometheus et Grafana auto-hébergés, offre gratuite d'un service hébergé, ou simple sonde de disponibilité | 12               |
-| Nom de domaine et budget mensuel | À définir                                                                                                  | 12               |
-| Disponibilité du nom « Dictum »  | Vérification INPI et EUIPO, classes 9, 28 et 41                                                            | Avant l'étape 15 |
-| Relier Claude à GitHub           | Pour simplifier la livraison des fichiers, notamment ceux de `.github`                                     | Au besoin        |
+| Question                                | Options                                                                                                    | Étape            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- |
+| Calcul du jour de jeu                   | API Temporal (si les types de TypeScript 6 la couvrent) ou bibliothèque de dates                           | 3                |
+| Source du dictionnaire                  | Listes françaises libres, à comparer selon leur licence et leur couverture des formes conjuguées           | 4                |
+| Remplissage de `daily_words`            | Calcul reproductible ou liste préparée à l'avance, règle de non-répétition des mots                        | 4                |
+| Lancement en message privé              | À réessayer ; à défaut, Dictum se limite aux serveurs Discord                                              | 5                |
+| Nom affiché des joueurs                 | Nom global Discord, ou pseudonyme propre au serveur (permission supplémentaire)                            | 5                |
+| Environnement intermédiaire             | Un environnement de préproduction en plus du développement et de la production, ou non                     | 10               |
+| Exécution de TypeScript en production   | Exécution directe par Node.js, ou serveur regroupé en un fichier JavaScript                                | 11               |
+| Serveur de fichiers statiques du client | À choisir pour le conteneur du client web                                                                  | 11               |
+| Suivi des erreurs applicatives          | Service dédié (type Sentry) ou logs seuls                                                                  | 11               |
+| Outil d'infrastructure as code          | OpenTofu ou Terraform                                                                                      | 12               |
+| Hébergeur du VPS                        | Fournisseurs européens à comparer sur le prix, l'API et la région                                          | 12               |
+| Surveillance                            | Prometheus et Grafana auto-hébergés, offre gratuite d'un service hébergé, ou simple sonde de disponibilité | 12               |
+| Nom de domaine et budget mensuel        | À définir                                                                                                  | 12               |
+| Format des messages                     | JSON (actuel), ou binaire si les tests de charge le justifient                                             | 13               |
+| Durées de conservation des données      | À fixer avec la conformité RGPD                                                                            | 14               |
+| Disponibilité du nom « Dictum »         | Vérification INPI et EUIPO, classes 9, 28 et 41                                                            | Avant l'étape 15 |
+| Relier Claude à GitHub                  | Pour simplifier la livraison des fichiers, notamment ceux de `.github`                                     | Au besoin        |
+
+### Points tranchés
+
+| Question                   | Décision                                                       | Étape |
+| -------------------------- | -------------------------------------------------------------- | ----- |
+| Hypothèses liées à Discord | Vérifiées par le prototype, sauf le lancement en message privé | 2     |
+| Découpage du monorepo      | `packages/game` et `packages/protocol` (ADR-0009)              | 2     |
+| Outil d'accès à la base    | Drizzle ORM 0.45 (ADR-0012)                                    | 2     |
+| Ordre des étapes 3 et 4    | Logique de jeu, puis dictionnaire                              | 2     |
+| Version de PostgreSQL      | PostgreSQL 19 (ADR-0013)                                       | 2     |
 
 ## Historique des versions
 
-| Version | Date            | Changements                                                                                                                                                             |
-| ------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0.3     | 6 décembre 2026 | Étape 1 terminée et bilan. Calendrier prévisionnel jusqu'à fin mai 2027. Étapes « Logique de jeu » et « Dictionnaire » inversées, prototype Discord ajouté à l'étape 2. |
-| 0.2     | 5 décembre 2026 | Avancement de l'étape 1 : socle technique, CI et protection de `main` en place. TypeScript 6 retenu (ADR-0005).                                                         |
-| 0.1     | 5 décembre 2026 | Première version : ligne directrice en 17 étapes et choix d'outils initiaux.                                                                                            |
+| Version | Date             | Changements                                                                                                                                                             |
+| ------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.4     | 18 décembre 2026 | Étape 2 terminée et bilan. Étapes 3 à 14 précisées par les décisions de conception. Points tranchés séparés des points ouverts.                                         |
+| 0.3     | 6 décembre 2026  | Étape 1 terminée et bilan. Calendrier prévisionnel jusqu'à fin mai 2027. Étapes « Logique de jeu » et « Dictionnaire » inversées, prototype Discord ajouté à l'étape 2. |
+| 0.2     | 5 décembre 2026  | Avancement de l'étape 1 : socle technique, CI et protection de `main` en place. TypeScript 6 retenu (ADR-0005).                                                         |
+| 0.1     | 5 décembre 2026  | Première version : ligne directrice en 17 étapes et choix d'outils initiaux.                                                                                            |
