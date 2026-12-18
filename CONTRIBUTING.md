@@ -19,6 +19,15 @@ pnpm check     # lance tous les contrôles de la CI en local
 4. **Une pull request** vers `main`, dont la description contient `Closes #<n°>` et dont la checklist est remplie.
 5. **Fusion par squash** une fois la CI verte. Le titre de la PR, au format Conventional Commits, devient l'unique commit sur `main`.
 
+## Tests
+
+Les principes sont fixés par l'[ADR-0014](docs/adr/0014-strategie-de-test.md).
+
+- Les tests sont placés à côté du code, dans des fichiers `*.test.ts`, et importent explicitement `describe`, `it` et `expect` depuis `vitest`.
+- Les invariants des règles du jeu sont vérifiés par des tests de propriétés avec fast-check : `import * as fc from "fast-check"`, et `await fc.assert(…)` dans un test `async`.
+- `packages/game` est couvert à 100 % (lignes et branches). `pnpm test:coverage` affiche la couverture et produit un rapport détaillé dans `coverage/index.html`.
+- Les fonctions de `packages/game` ne lisent jamais l'heure courante : elle leur est passée en paramètre ([ADR-0015](docs/adr/0015-temporal-pour-les-dates.md)).
+
 ## Documentation
 
 - Toute décision structurante est consignée dans un [ADR](docs/adr/README.md), dans la même pull request que le changement qu'elle justifie.
