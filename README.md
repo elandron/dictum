@@ -36,15 +36,25 @@ Chaque jour, un mot français de 5 à 10 lettres est à deviner en 6 essais, le 
 - Linux, macOS ou Windows avec WSL2 (le dépôt doit être dans le système de fichiers Linux)
 - Node.js 26 (version figée dans `.nvmrc`)
 - pnpm, via Corepack : `npm install -g corepack && corepack enable`
+- Docker avec Docker Compose (Docker Engine dans WSL, ou Docker Desktop avec l'intégration WSL)
 
 ## Démarrage
 
 ```bash
-pnpm install   # installe les dépendances et les hooks Git
-pnpm check     # formatage, lint, types et tests, comme la CI
+cp .env.example .env   # identifiants de développement local
+pnpm install           # installe les dépendances et les hooks Git
+pnpm db:up             # démarre PostgreSQL et attend qu'il soit prêt
+pnpm check             # formatage, lint, types, règles de dépendance et tests, comme la CI
 ```
 
-Les commandes de développement seront ajoutées au fil des étapes.
+| Commande        | Effet                                                                     |
+| --------------- | ------------------------------------------------------------------------- |
+| `pnpm db:up`    | Démarre PostgreSQL en arrière-plan et attend qu'il accepte les connexions |
+| `pnpm db:down`  | Arrête PostgreSQL, en conservant les données                              |
+| `pnpm db:reset` | Supprime toutes les données locales et redémarre une base vide            |
+| `pnpm db:psql`  | Ouvre une console SQL sur la base locale                                  |
+
+Les commandes de développement de l'application seront ajoutées au fil des étapes.
 
 ## Licence
 

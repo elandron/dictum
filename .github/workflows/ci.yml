@@ -48,5 +48,10 @@ jobs:
       - name: Vérifier les règles de dépendance (ADR-0009)
         run: pnpm check:boundaries
 
+      - name: Vérifier la configuration Docker Compose
+        run: docker compose config --quiet
+        env:
+          POSTGRES_PASSWORD: ci
+
       - name: Tests
         run: pnpm test
