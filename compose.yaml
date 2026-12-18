@@ -1,0 +1,27 @@
+# Environnement local de développement (ADR-0013).
+# Démarrage : pnpm db:up. Voir la section « Démarrage » du README.
+
+name: dictum
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: dictum
+      POSTGRES_USER: dictum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans le fichier .env (voir .env.example)}
+    ports:
+      # Accessible uniquement depuis la machine locale, jamais depuis le réseau
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Depuis PostgreSQL 18, l'image officielle attend le volume sur /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=dictum --dbname=dictum"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  postgres-data:

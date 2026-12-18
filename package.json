@@ -18,7 +18,11 @@
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "vitest run --passWithNoTests",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:boundaries && pnpm test",
-    "check:boundaries": "node scripts/check-boundaries.js"
+    "check:boundaries": "node scripts/check-boundaries.js",
+    "db:up": "docker compose up --detach --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down --volumes && docker compose up --detach --wait",
+    "db:psql": "docker compose exec postgres psql --username=dictum --dbname=dictum"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
