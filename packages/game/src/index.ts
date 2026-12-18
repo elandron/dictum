@@ -1,5 +1,4 @@
-// Point d'entrée public de @dictum/game.
-// Les règles du jeu y seront ajoutées à l'étape 3 (logique de jeu).
-// Ce package ne doit dépendre d'aucun autre package ni module de Node.js (ADR-0009).
+// Point d'entrée public de @dictum/game : les règles du jeu, sans aucune dépendance (ADR-0009).
 
-export {};
+export { normalizeWord } from "./normalize.ts";
+export type { NormalizationFailure, NormalizationResult, NormalizedWord } from "./normalize.ts";
