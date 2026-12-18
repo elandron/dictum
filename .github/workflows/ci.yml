@@ -53,5 +53,5 @@ jobs:
         env:
           POSTGRES_PASSWORD: ci
 
-      - name: Tests
-        run: pnpm test
+      - name: Tests et couverture
+        run: pnpm test:coverage

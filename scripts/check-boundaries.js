@@ -24,11 +24,12 @@ for (const field of DEPENDENCY_FIELDS) {
 }
 
 // 2. Uniquement des imports relatifs dans le code source
+//    (les fichiers de test, qui ne font pas partie du package livré, peuvent importer leurs outils)
 function listSourceFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) return listSourceFiles(path);
-    return path.endsWith(".ts") ? [path] : [];
+    return path.endsWith(".ts") && !path.endsWith(".test.ts") ? [path] : [];
   });
 }
 
