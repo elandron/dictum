@@ -2,3 +2,5 @@
 
 export { normalizeWord } from "./normalize.ts";
 export type { NormalizationFailure, NormalizationResult, NormalizedWord } from "./normalize.ts";
+export { scoreGuess } from "./score.ts";
+export type { LetterColor } from "./score.ts";
